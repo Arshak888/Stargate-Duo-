@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { createSession, hashPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, requestAddress } from "@/lib/rate-limit";
 
 const registrationSchema = z.object({
   username: z.string().trim().min(3).max(24).regex(/^[a-zA-Z0-9_]+$/, "Username can contain letters, numbers and underscores only."),
@@ -13,6 +14,9 @@ const registrationSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!(await checkRateLimit(`register:${requestAddress(request)}`, 5, 900))) {
+    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
+  }
   const parsed = registrationSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "INVALID_INPUT", details: parsed.error.flatten().fieldErrors }, { status: 400 });
