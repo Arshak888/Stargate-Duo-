@@ -36,13 +36,13 @@ A self-hosted social gaming platform for friends and communities.
 
 ## Install
 
-Clone the repository and run the guided installer:
+Run the one-command bootstrap on a Linux VPS with Docker Engine and Compose v2 already installed:
 
 ```bash
-git clone https://github.com/Arshak888/Stargate-Duo-.git
-cd Stargate-Duo-
-bash scripts/install.sh
+curl -fsSL https://raw.githubusercontent.com/Arshak888/Stargate-Duo-/main/install.sh | sudo bash
 ```
+
+The bootstrap clones the repository into `/opt/stargate-duo` (or `STARGATE_DUO_DIR` if set), generates database/cache secrets, asks for the public URL and web port, then starts the containers. For public access, configure a trusted HTTPS reverse proxy and firewall before sharing the service.
 
 The installer creates strong random database and Redis secrets when it creates a new `.env`, asks for the public URL and web port, then builds and starts the stack. For public access, configure a trusted HTTPS reverse proxy and firewall before sharing the service.
 
