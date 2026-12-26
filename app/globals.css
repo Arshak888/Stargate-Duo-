@@ -16,3 +16,7 @@
 
 .mobile-language{display:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#ffffff05;color:#aeb4ca;align-items:center;justify-content:center}
 @media(max-width:760px){.mobile-language{display:flex}.auth-top-cta{font-size:10px!important;padding:8px 10px!important}.profile-chip{display:flex!important;height:34px!important;padding:0 9px!important;font-size:10px!important}}
+
+
+.mobile-friends-link{display:none;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#ffffff05;color:#aeb4ca;align-items:center;justify-content:center;text-decoration:none}
+@media(max-width:760px){.mobile-friends-link{display:flex}}
