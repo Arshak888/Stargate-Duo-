@@ -15,6 +15,7 @@ if [[ ! -f .env ]]; then
   sed -i "s/^POSTGRES_PASSWORD=.*/POSTGRES_PASSWORD=${DB_PASSWORD}/" .env
   sed -i "s/^REDIS_PASSWORD=.*/REDIS_PASSWORD=${REDIS_PASSWORD}/" .env
   sed -i "s#^DATABASE_URL=.*#DATABASE_URL=postgresql://stargate:${DB_PASSWORD}@db:5432/stargate_duo?schema=public#" .env
+  sed -i "s#^REDIS_URL=.*#REDIS_URL=redis://:${REDIS_PASSWORD}@redis:6379#" .env
   echo "Generated unique database and Redis secrets in .env."
 else
   echo "Using existing .env; no secrets were overwritten."
