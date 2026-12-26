@@ -121,6 +121,7 @@ export default function HomePage() {
           <div className="search-wrap"><Search size={17} /><input placeholder={t.find} aria-label={t.find} /></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Notifications" onClick={soon}><Bell size={18} /></button>
+            <Link className="mobile-friends-link" href="/friends" aria-label={rtl ? "دوستان" : "Friends"}><Users size={16}/></Link>
             <button className="mobile-language" onClick={switchLanguage} aria-label={rtl ? "Switch to English" : "تغییر زبان به فارسی"}><Globe2 size={16}/></button>
             <a className="profile-chip" href="/login">{rtl ? "ورود" : "Sign in"}</a><a className="auth-top-cta" href="/register">{rtl ? "ساخت حساب" : "Join"}</a>
           </div>
