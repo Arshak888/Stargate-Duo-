@@ -118,7 +118,7 @@ export default function HomePage() {
           <div className="search-wrap"><Search size={17} /><input placeholder={t.find} aria-label={t.find} /></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Notifications" onClick={soon}><Bell size={18} /></button>
-            <button className="profile-chip" onClick={soon}><span className="avatar avatar-you">S</span><ChevronDown size={15} /></button>
+            <a className="profile-chip" href="/login">Sign in</a><a className="auth-top-cta" href="/register">{rtl ? "ساخت حساب" : "Join"}</a>
           </div>
         </header>
 
