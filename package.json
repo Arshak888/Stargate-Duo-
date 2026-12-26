@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate deploy",
-    "db:dev": "prisma migrate dev"
+    "db:dev": "prisma migrate dev",
+    "db:seed": "node prisma/seed.mjs"
   },
   "dependencies": {
     "next": "15.5.9",
@@ -30,5 +31,8 @@
     "typescript": "^5.7.2",
     "@eslint/eslintrc": "^3.2.0",
     "prisma": "6.19.0"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.mjs"
   }
 }
