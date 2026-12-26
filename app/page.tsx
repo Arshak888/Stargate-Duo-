@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowUpRight, Bell, ChevronDown, Compass, Gamepad2, Globe2, Plus,
   Search, Shield, Sparkles, Swords, Users, Volume2, Zap
@@ -76,6 +77,8 @@ const games = [
 export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   const [notice, setNotice] = useState("");
+  useEffect(() => { const saved = localStorage.getItem("stargate-locale"); if (saved === "fa" || saved === "en") setLanguage(saved); }, []);
+  const switchLanguage = () => { const next = rtl ? "en" : "fa"; setLanguage(next); localStorage.setItem("stargate-locale", next); };
   const t = useMemo(() => copy[language], [language]);
   const rtl = language === "fa";
 
@@ -92,7 +95,7 @@ export default function HomePage() {
         <nav className="main-nav" aria-label="Main navigation">
           {t.nav.map((item, i) => {
             const Icon = [Compass, Users, Bell, Swords][i];
-            return <button key={item} className={i === 0 ? "nav-item active" : "nav-item"} onClick={soon}>
+            return i === 1 ? <Link key={item} href="/friends" className="nav-item"><Icon size={18} /><span>{item}</span></Link> : <button key={item} className={i === 0 ? "nav-item active" : "nav-item"} onClick={soon}>
               <Icon size={18} /><span>{item}</span>{i === 2 && <i className="nav-dot" />}
             </button>;
           })}
@@ -106,7 +109,7 @@ export default function HomePage() {
             <div><strong>{rtl ? "مهمان" : "Guest player"}</strong><small>{rtl ? "خوش اومدی!" : "Welcome aboard"}</small></div>
             <ChevronDown size={16} />
           </div>
-          <button className="language-switch" onClick={() => setLanguage(rtl ? "en" : "fa")} aria-label={t.language}>
+          <button className="language-switch" onClick={switchLanguage} aria-label={t.language}>
             <Globe2 size={16} /><span>{rtl ? "فارسی" : "English"}</span><span className="lang-code">{rtl ? "FA" : "EN"}</span>
           </button>
         </div>
@@ -118,7 +121,9 @@ export default function HomePage() {
           <div className="search-wrap"><Search size={17} /><input placeholder={t.find} aria-label={t.find} /></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Notifications" onClick={soon}><Bell size={18} /></button>
-            <a className="profile-chip" href="/login">Sign in</a><a className="auth-top-cta" href="/register">{rtl ? "ساخت حساب" : "Join"}</a>
+            <Link className="mobile-friends-link" href="/friends" aria-label={rtl ? "دوستان" : "Friends"}><Users size={16}/></Link>
+            <button className="mobile-language" onClick={switchLanguage} aria-label={rtl ? "Switch to English" : "تغییر زبان به فارسی"}><Globe2 size={16}/></button>
+            <a className="profile-chip" href="/login">{rtl ? "ورود" : "Sign in"}</a><a className="auth-top-cta" href="/register">{rtl ? "ساخت حساب" : "Join"}</a>
           </div>
         </header>
 
