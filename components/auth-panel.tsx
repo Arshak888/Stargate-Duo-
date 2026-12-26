@@ -16,7 +16,7 @@ type User = {
 const words = {
   en: {
     signIn: "Welcome back", signUp: "Create your account", intro: "Your people are waiting.",
-    username: "Username", email: "Email address", password: "Password",
+    username: "Username", email: "Email address", identifier: "Username or email", password: "Password",
     displayName: "Display name", login: "Sign in", register: "Create account",
     switchIn: "Already have an account? Sign in", switchUp: "New to Stargate Duo? Create an account",
     close: "Close", loading: "Please wait…", invalid: "Check your details and try again.",
@@ -26,7 +26,7 @@ const words = {
   },
   fa: {
     signIn: "خوش برگشتی", signUp: "ساخت حساب کاربری", intro: "دوست‌هات منتظرت هستن.",
-    username: "نام کاربری", email: "ایمیل", password: "رمز عبور",
+    username: "نام کاربری", email: "نام کاربری یا ایمیل", password: "رمز عبور",
     displayName: "نام نمایشی", login: "ورود", register: "ساخت حساب",
     switchIn: "قبلاً حساب داری؟ وارد شو", switchUp: "تازه اومدی؟ حساب بساز",
     close: "بستن", loading: "لطفاً صبر کن…", invalid: "اطلاعات واردشده را بررسی کن.",
@@ -127,7 +127,7 @@ export function AuthPanel({ language, onClose, onAuthenticated }: {
                 <label>{t.username}<input autoComplete="username" required minLength={3} maxLength={24} value={username} onChange={e=>setUsername(e.target.value)} pattern="[A-Za-z0-9_]+" /></label>
                 <label>{t.displayName}<input autoComplete="nickname" maxLength={40} value={displayName} onChange={e=>setDisplayName(e.target.value)} /></label>
               </>}
-              <label>{t.email}<input type="email" autoComplete="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} /></label>
+              <label>{mode === "login" ? t.identifier : t.email}<input type={mode === "login" ? "text" : "email"} autoComplete={mode === "login" ? "username" : "email"} required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} /></label>
               <label>{t.password}<input type="password" autoComplete={mode === "login" ? "current-password" : "new-password"} required minLength={mode === "login" ? 1 : 10} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode === "register" ? t.minPassword : ""} /></label>
               {error && <p className="auth-error" role="alert">{error}</p>}
               <button className="auth-submit" type="submit" disabled={busy}>
