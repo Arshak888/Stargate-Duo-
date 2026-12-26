@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, Globe2, LoaderCircle, Search, UserPlus, Users, X } from "lucide-react";
 
@@ -36,6 +37,7 @@ export default function FriendsPage() {
   const [friends, setFriends] = useState<Person[]>([]);
   const [requests, setRequests] = useState<FriendRequest[]>([]);
   const [results, setResults] = useState<Person[]>([]);
+  const [searched, setSearched] = useState(false);
   const [query, setQuery] = useState("");
   const [sent, setSent] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
@@ -78,6 +80,7 @@ export default function FriendsPage() {
   async function searchPeople(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const term = query.trim();
+    setSearched(true);
     if (term.length < 2) { setResults([]); return; }
     setBusy(true);
     setMessage("");
@@ -138,10 +141,10 @@ export default function FriendsPage() {
       <div className="friends-wrap">
         <div className="friends-heading"><span className="friends-eyebrow">STARGATE DUO · SOCIAL</span><h1>{t.title}</h1><p>{t.subtitle}</p></div>
         <section className="friends-search-card">
-          <form onSubmit={searchPeople}><div className="friends-search-input"><Search size={18}/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={t.search} minLength={2}/></div><button className="friends-primary" disabled={busy || query.trim().length<2}>{busy ? <LoaderCircle className="friends-spin" size={16}/> : <UserPlus size={16}/>} {t.find}</button></form>
+          <form onSubmit={searchPeople}><div className="friends-search-input"><Search size={18}/><input value={query} onChange={e=>{setQuery(e.target.value);setSearched(false);setResults([]);}} placeholder={t.search} minLength={2}/></div><button className="friends-primary" disabled={busy || query.trim().length<2}>{busy ? <LoaderCircle className="friends-spin" size={16}/> : <UserPlus size={16}/>} {t.find}</button></form>
           {message && <p className="friends-message" role="status">{message}</p>}
           {results.length>0 && <div className="friends-results">{results.map(person=><PersonRow key={person.id} person={person} locale={locale} action={sent.includes(person.id) ? <span className="friends-sent"><Check size={14}/>{t.sent}</span> : <button disabled={busy} className="friends-add" onClick={()=>addFriend(person.username,person.id)}><UserPlus size={14}/>{t.add}</button>}/>)}</div>}
-          {query.trim().length>=2 && results.length===0 && !busy && <p className="friends-empty-search">{t.emptySearch}</p>}
+          {searched && query.trim().length>=2 && results.length===0 && !busy && <p className="friends-empty-search">{t.emptySearch}</p>}
         </section>
         <div className="friends-columns">
           <section className="friends-section"><div className="friends-section-head"><h2>{t.friends}</h2><span>{friends.length}</span></div>
@@ -156,7 +159,7 @@ export default function FriendsPage() {
   );
 }
 
-function PersonRow({ person, locale, action }: { person: Person; locale: Locale; action?: React.ReactNode }) {
+function PersonRow({ person, locale, action }: { person: Person; locale: Locale; action?: ReactNode }) {
   const online = person.status === "ONLINE";
   return <article className="friends-person">
     <div className="friends-avatar">{person.avatarUrl ? <img src={person.avatarUrl} alt=""/> : person.displayName.slice(0,1).toUpperCase()}<i className={online ? "is-online" : ""}/></div>
