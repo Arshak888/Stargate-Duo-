@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createSession, verifyPassword } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, requestAddress } from "@/lib/rate-limit";
 
 const loginSchema = z.object({
   identifier: z.string().trim().min(3).max(254),
@@ -9,6 +10,9 @@ const loginSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  if (!(await checkRateLimit(`login:${requestAddress(request)}`, 10, 900))) {
+    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
+  }
   const parsed = loginSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ error: "INVALID_INPUT" }, { status: 400 });
 
