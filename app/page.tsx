@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { AuthPanel } from "@/components/auth-panel";
 import {
   ArrowUpRight, Bell, ChevronDown, Compass, Gamepad2, Globe2, Plus,
   Search, Shield, Sparkles, Swords, Users, Volume2, Zap
@@ -76,6 +77,8 @@ const games = [
 export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   const [notice, setNotice] = useState("");
+  const [authOpen, setAuthOpen] = useState(false);
+  const [currentUser, setCurrentUser] = useState<{ displayName: string; username: string } | null>(null);
   const t = useMemo(() => copy[language], [language]);
   const rtl = language === "fa";
 
@@ -102,8 +105,8 @@ export default function HomePage() {
         <button className="nav-item" onClick={soon}><Shield size={18} /><span>{t.private}</span></button>
         <div className="sidebar-bottom">
           <div className="mini-profile">
-            <div className="avatar avatar-you">S</div>
-            <div><strong>{rtl ? "مهمان" : "Guest player"}</strong><small>{rtl ? "خوش اومدی!" : "Welcome aboard"}</small></div>
+            <div className="avatar avatar-you">{currentUser?.displayName?.[0]?.toUpperCase() || "S"}</div>
+            <div><strong>{currentUser?.displayName || (rtl ? "مهمان" : "Guest player")}</strong><small>{currentUser ? `@${currentUser.username}` : (rtl ? "خوش اومدی!" : "Welcome aboard")}</small></div>
             <ChevronDown size={16} />
           </div>
           <button className="language-switch" onClick={() => setLanguage(rtl ? "en" : "fa")} aria-label={t.language}>
@@ -118,7 +121,7 @@ export default function HomePage() {
           <div className="search-wrap"><Search size={17} /><input placeholder={t.find} aria-label={t.find} /></div>
           <div className="top-actions">
             <button className="icon-button" aria-label="Notifications" onClick={soon}><Bell size={18} /></button>
-            <button className="profile-chip" onClick={soon}><span className="avatar avatar-you">S</span><ChevronDown size={15} /></button>
+            <button className="profile-chip" onClick={() => setAuthOpen(true)} aria-label={rtl ? "حساب کاربری" : "Account"}><span className="avatar avatar-you">{currentUser?.displayName?.[0]?.toUpperCase() || "S"}</span><ChevronDown size={15} /></button>
           </div>
         </header>
 
@@ -169,6 +172,7 @@ export default function HomePage() {
           <footer className="footer"><span>© 2026 Stargate Duo</span><span>{rtl ? "ساخته‌شده برای بازی در کنار هم" : "Made for playing together"}</span></footer>
         </div>
       </section>
+      {authOpen && <AuthPanel language={language} onClose={() => setAuthOpen(false)} onAuthenticated={user => setCurrentUser(user ? { displayName: user.displayName, username: user.username } : null)} />}
     </main>
   );
 }
