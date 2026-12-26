@@ -1,0 +1,188 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ONLINE
+  AWAY
+  BUSY
+  OFFLINE
+}
+
+enum FriendRequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELED
+}
+
+enum RoomVisibility {
+  PUBLIC
+  FRIENDS
+  PRIVATE
+}
+
+enum RoomStatus {
+  WAITING
+  PLAYING
+  FINISHED
+  CLOSED
+}
+
+enum RoomMemberRole {
+  HOST
+  PLAYER
+  SPECTATOR
+}
+
+model User {
+  id              String              @id @default(cuid())
+  username        String              @unique @db.VarChar(24)
+  email           String              @unique @db.VarChar(254)
+  passwordHash    String
+  displayName     String              @db.VarChar(40)
+  bio             String              @default("") @db.VarChar(240)
+  avatarUrl       String?
+  locale          String              @default("en") @db.VarChar(2)
+  status          UserStatus          @default(OFFLINE)
+  xp              Int                 @default(0)
+  level           Int                 @default(1)
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  sessions        Session[]
+  sentRequests    FriendRequest[]     @relation("FriendRequestSender")
+  receivedRequests FriendRequest[]    @relation("FriendRequestReceiver")
+  friendshipsA    Friendship[]        @relation("FriendshipA")
+  friendshipsB    Friendship[]        @relation("FriendshipB")
+  hostedRooms     GameRoom[]          @relation("RoomHost")
+  roomMemberships RoomMember[]
+  messages        ChatMessage[]
+  createdInvites  RoomInvite[]        @relation("InviteCreator")
+  receivedInvites RoomInvite[]        @relation("InviteRecipient")
+
+  @@index([status, updatedAt])
+  @@index([createdAt])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+}
+
+model FriendRequest {
+  id         String              @id @default(cuid())
+  senderId   String
+  receiverId String
+  status     FriendRequestStatus @default(PENDING)
+  createdAt  DateTime            @default(now())
+  updatedAt  DateTime            @updatedAt
+  sender     User                @relation("FriendRequestSender", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User                @relation("FriendRequestReceiver", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([receiverId, status, createdAt])
+  @@index([senderId, status, createdAt])
+}
+
+model Friendship {
+  id        String   @id @default(cuid())
+  userAId   String
+  userBId   String
+  createdAt DateTime @default(now())
+  userA     User     @relation("FriendshipA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB     User     @relation("FriendshipB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([userAId, userBId])
+  @@index([userBId])
+}
+
+model Game {
+  id          String     @id @default(cuid())
+  slug        String     @unique @db.VarChar(48)
+  name        String     @db.VarChar(80)
+  description String     @default("") @db.VarChar(400)
+  minPlayers  Int        @default(2)
+  maxPlayers  Int        @default(8)
+  isActive    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  rooms       GameRoom[]
+}
+
+model GameRoom {
+  id          String          @id @default(cuid())
+  code        String          @unique @db.VarChar(12)
+  name        String          @db.VarChar(64)
+  gameId      String
+  hostId      String
+  visibility  RoomVisibility  @default(PRIVATE)
+  status      RoomStatus      @default(WAITING)
+  maxPlayers  Int             @default(8)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  closedAt    DateTime?
+  game        Game            @relation(fields: [gameId], references: [id], onDelete: Restrict)
+  host        User            @relation("RoomHost", fields: [hostId], references: [id], onDelete: Cascade)
+  members     RoomMember[]
+  messages    ChatMessage[]
+  invites     RoomInvite[]
+
+  @@index([status, visibility, createdAt])
+  @@index([hostId, createdAt])
+}
+
+model RoomMember {
+  id        String          @id @default(cuid())
+  roomId    String
+  userId    String
+  role      RoomMemberRole  @default(PLAYER)
+  isReady   Boolean         @default(false)
+  joinedAt  DateTime        @default(now())
+  leftAt    DateTime?
+  room      GameRoom        @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, userId])
+  @@index([userId, leftAt])
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  roomId    String
+  senderId  String
+  body      String   @db.VarChar(2000)
+  createdAt DateTime @default(now())
+  room      GameRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, createdAt])
+  @@index([senderId, createdAt])
+}
+
+model RoomInvite {
+  id          String    @id @default(cuid())
+  codeHash    String    @unique
+  roomId      String
+  creatorId   String
+  recipientId String?
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  room        GameRoom  @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  creator     User      @relation("InviteCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  recipient   User?     @relation("InviteRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+
+  @@index([roomId, expiresAt])
+  @@index([recipientId, acceptedAt])
+}
