@@ -2,52 +2,85 @@
 
 A self-hosted social gaming platform for friends and communities.
 
-> **Project status:** foundation / active development. Authentication, realtime matchmaking, game sessions, chat persistence, moderation and production deployment are not implemented yet.
+> **Status: early development.** The current repository contains the first web UI, a relational data model, account/session APIs and starter social/room endpoints. It is not yet a complete or production-ready game platform.
 
-## Product direction
-
-- Persian and English UI with runtime language switching and automatic RTL/LTR layout.
-- Mobile-first, accessible dark interface with restrained motion and reduced-motion support.
-- Social layer: profiles, friends, presence, invitations and private rooms.
-- Realtime layer: matchmaking, authoritative game sessions, chat and reconnect handling.
-- Self-hosted deployment with Docker Compose, backups and safe upgrades.
-
-## Current foundation
+## Implemented foundation
 
 - Next.js App Router + TypeScript.
-- Responsive landing/dashboard shell with Persian/English toggle.
-- Health endpoint for container checks.
-- Docker-based local deployment foundation.
+- Responsive dark dashboard and bilingual English/Persian authentication screens.
+- Runtime language switching on the authentication screens and RTL/LTR layout.
+- PostgreSQL data model for accounts, sessions, friendships, game catalog, rooms, room members, chat messages and invites.
+- Password hashing with Node.js scrypt and opaque random session tokens stored as SHA-256 hashes.
+- HTTP-only, SameSite=Lax session cookies.
+- Registration, login, current-user and logout endpoints.
+- Authenticated user search, friend requests, and public room discovery/creation/detail endpoints.
+- Redis-backed rate limiting for account and selected API actions.
+- Docker Compose services for web, PostgreSQL and Redis; database/cache ports are not published to the host.
+- Initial Prisma migration, health endpoint and GitHub Actions CI.
+
+## Not implemented yet
+
+- WebSocket gateway and real-time presence.
+- Room joining/invite redemption and live chat delivery.
+- Playable game engines, matchmaking and authoritative score validation.
+- Admin roles/panel, moderation/report workflows and account recovery.
+- Voice/video (WebRTC + TURN).
+- Automated backup/restore and domain/TLS provisioning.
 
 ## Requirements
 
 - Docker Engine 24+
 - Docker Compose v2
-- Linux VPS (recommended for deployment)
+- OpenSSL
+- Linux VPS recommended
+
+## Install
+
+Clone the repository and run the guided installer:
+
+```bash
+git clone https://github.com/Arshak888/Stargate-Duo-.git
+cd Stargate-Duo-
+bash scripts/install.sh
+```
+
+The installer creates strong random database and Redis secrets when it creates a new `.env`, asks for the public URL and web port, then builds and starts the stack. For public access, configure a trusted HTTPS reverse proxy and firewall before sharing the service.
 
 ## Local development
 
 ```bash
 npm install
+cp .env.example .env
+npm run db:generate
 npm run dev
 ```
 
-Open http://localhost:3000.
+Set `DATABASE_URL` and `REDIS_URL` in `.env` to reachable PostgreSQL and Redis instances. Apply migrations with `npm run db:dev` during development.
 
-## Docker
+## Useful commands
 
 ```bash
-cp .env.example .env
-docker compose up -d --build
+docker compose ps
+docker compose logs -f web
+docker compose down
 ```
 
-## Planned architecture
+## API overview
 
-The UI is deliberately separated from the future realtime/game services. The next implementation stages add persistent accounts and sessions, PostgreSQL or MongoDB (decision after domain model), Redis for ephemeral presence/queues, WebSocket gateway, game engines and TURN-backed voice.
+- `POST /api/auth/register`
+- `POST /api/auth/login`
+- `GET /api/auth/me`
+- `POST /api/auth/logout`
+- `GET /api/users/search?q=<username>`
+- `GET|POST /api/friends/requests`
+- `PATCH /api/friends/requests/:requestId` with `{"action":"accept"}` or `{"action":"decline"}`
+- `GET|POST /api/rooms`
+- `GET /api/rooms/:code`
+- `GET /api/health`
 
 ## Security notes
 
-Do not expose database or cache ports publicly. Set strong secrets in `.env`, terminate TLS at a trusted reverse proxy, and keep game outcomes server-authoritative. Never treat client-reported scores as trusted.
+Use HTTPS in production. Keep PostgreSQL and Redis private. Do not commit `.env`. Add monitoring, email verification, password reset, stronger abuse controls and a security review before opening registration to the public. Game outcomes must be computed and validated server-side.
 
 ## License
 
