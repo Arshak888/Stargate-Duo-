@@ -3,7 +3,7 @@
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, DoorOpen, Gamepad2, Globe2, LoaderCircle, Lock, Plus, RefreshCw, Users } from "lucide-react";
+import { ArrowLeft, DoorOpen, Gamepad2, Globe2, LoaderCircle, Plus, RefreshCw, Users } from "lucide-react";
 
 type Locale="en"|"fa";
 type Game={slug:string;name:string;description:string;minPlayers:number;maxPlayers:number};
