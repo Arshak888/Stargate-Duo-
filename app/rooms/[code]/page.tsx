@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, Check, Copy, Crown, DoorOpen, Gamepad2, Globe2, LoaderCircle, LockKeyhole, RefreshCw, ShieldCheck, Users, X } from "lucide-react";
+import { ArrowLeft, Check, Copy, Crown, DoorOpen, Gamepad2, Globe2, LoaderCircle, RefreshCw, ShieldCheck, Users, X } from "lucide-react";
 
 type Locale = "en" | "fa";
 type Member = { id: string; userId: string; role: "HOST" | "PLAYER" | "SPECTATOR"; isReady: boolean; user: { id: string; username: string; displayName: string; avatarUrl: string | null; status: string; level: number } };
