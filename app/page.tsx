@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   ArrowUpRight, Bell, ChevronDown, Compass, Gamepad2, Globe2, Plus,
   Search, Shield, Sparkles, Swords, Users, Volume2, Zap
@@ -76,6 +77,8 @@ const games = [
 export default function HomePage() {
   const [language, setLanguage] = useState<Language>("en");
   const [notice, setNotice] = useState("");
+  useEffect(() => { const saved = localStorage.getItem("stargate-locale"); if (saved === "fa" || saved === "en") setLanguage(saved); }, []);
+  const switchLanguage = () => { const next = rtl ? "en" : "fa"; setLanguage(next); localStorage.setItem("stargate-locale", next); };
   const t = useMemo(() => copy[language], [language]);
   const rtl = language === "fa";
 
@@ -106,7 +109,7 @@ export default function HomePage() {
             <div><strong>{rtl ? "مهمان" : "Guest player"}</strong><small>{rtl ? "خوش اومدی!" : "Welcome aboard"}</small></div>
             <ChevronDown size={16} />
           </div>
-          <button className="language-switch" onClick={() => setLanguage(rtl ? "en" : "fa")} aria-label={t.language}>
+          <button className="language-switch" onClick={switchLanguage} aria-label={t.language}>
             <Globe2 size={16} /><span>{rtl ? "فارسی" : "English"}</span><span className="lang-code">{rtl ? "FA" : "EN"}</span>
           </button>
         </div>
@@ -129,8 +132,8 @@ export default function HomePage() {
               <h1>{t.greeting}<br /><span>{t.sub}</span></h1>
               <p>{t.description}</p>
               <div className="hero-actions">
-                <button className="primary-button" onClick={soon}><Plus size={18} />{t.create}</button>
-                <button className="secondary-button" onClick={soon}>{t.explore}<ArrowUpRight size={17} /></button>
+                <Link className="primary-button" href="/lobby"><Plus size={18} />{t.create}</Link>
+                <Link className="secondary-button" href="/lobby">{t.explore}<ArrowUpRight size={17} /></Link>
               </div>
             </div>
             <div className="hero-art" aria-hidden="true">
@@ -153,14 +156,14 @@ export default function HomePage() {
             <div className="game-grid">
               {games.map(game => <article className="game-card" key={game.name}>
                 <div className={`game-art ${game.tone}`}><span className="game-symbol">{game.icon}</span><span className="game-online"><i /> {game.players}</span></div>
-                <div className="game-info"><div><h3>{game.name}</h3><p>{game.type}</p></div><button className="round-arrow" onClick={soon} aria-label={t.room}><ArrowUpRight size={17} /></button></div>
+                <div className="game-info"><div><h3>{game.name}</h3><p>{game.type}</p></div><Link className="round-arrow" href="/lobby" aria-label={t.room}><ArrowUpRight size={17} /></Link></div>
               </article>)}
             </div>
           </section>
 
           <section className="bottom-grid">
             <article className="lounge-card">
-              <div className="lounge-icon"><Shield size={22} /></div><div className="lounge-copy"><span className="eyebrow">{rtl ? "فقط برای دعوت‌شده‌ها" : "INVITE ONLY"}</span><h2>{t.private}</h2><p>{t.privateSub}</p><button className="lounge-link" onClick={soon}>{t.privateCta}<ArrowUpRight size={15} /></button></div>
+              <div className="lounge-icon"><Shield size={22} /></div><div className="lounge-copy"><span className="eyebrow">{rtl ? "فقط برای دعوت‌شده‌ها" : "INVITE ONLY"}</span><h2>{t.private}</h2><p>{t.privateSub}</p><Link className="lounge-link" href="/lobby">{t.privateCta}<ArrowUpRight size={15} /></Link></div>
               <div className="lounge-glow" />
             </article>
             <article className="activity-card"><div className="section-heading"><div><h2>{t.activity}</h2><p>{t.activitySub}</p></div><span className="activity-icon"><Volume2 size={17} /></span></div><div className="empty-activity"><div className="empty-orb"><Users size={23} /></div><strong>{t.ready}</strong><span>{t.readySub}</span></div></article>
