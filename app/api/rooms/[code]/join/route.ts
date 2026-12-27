@@ -40,7 +40,11 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
         update: { leftAt: null, isReady: false, role: "PLAYER", joinedAt: new Date() }
       });
       if (parsed.data.inviteToken) {
-        await tx.roomInvite.updateMany({ where: { codeHash: createHash("sha256").update(parsed.data.inviteToken).digest("hex"), roomId: room.id, acceptedAt: null }, data: { acceptedAt: new Date() } });
+        const accepted = await tx.roomInvite.updateMany({
+          where: { codeHash: createHash("sha256").update(parsed.data.inviteToken).digest("hex"), roomId: room.id, acceptedAt: null, expiresAt: { gt: new Date() } },
+          data: { acceptedAt: new Date() }
+        });
+        if (accepted.count !== 1) throw new Error("INVITE_INVALID");
       }
     }, { isolationLevel: "Serializable" });
     return NextResponse.json({ success: true, roomCode: room.code });
@@ -48,6 +52,7 @@ export async function POST(request: Request, context: { params: Promise<{ code: 
     const message = error instanceof Error ? error.message : "";
     if (message === "ROOM_FULL") return NextResponse.json({ error: message }, { status: 409 });
     if (message === "ROOM_UNAVAILABLE") return NextResponse.json({ error: message }, { status: 409 });
+    if (message === "INVITE_INVALID") return NextResponse.json({ error: message }, { status: 403 });
     throw error;
   }
 }
