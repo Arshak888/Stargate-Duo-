@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Check, Copy, Crown, DoorOpen, Gamepad2, Globe2, LoaderCircle, LockKeyhole, RefreshCw, ShieldCheck, Users, X } from "lucide-react";
 
@@ -10,20 +10,20 @@ type Member = { id: string; userId: string; role: "HOST" | "PLAYER" | "SPECTATOR
 type Room = { id: string; code: string; name: string; visibility: "PUBLIC" | "FRIENDS" | "PRIVATE"; status: string; maxPlayers: number; hostId: string; game: { slug: string; name: string; minPlayers: number; maxPlayers: number }; host: { id: string; username: string; displayName: string }; members: Member[] };
 
 const copy = {
- en: { back:"Back to lobby", loading:"Loading room…", title:"Game room", waiting:"Waiting for players", playing:"Game in progress", closed:"This room is closed", players:"Players", ready:"I'm ready", unready:"Not ready", host:"Host", joined:"Joined", join:"Join room", leave:"Leave room", invite:"Create invite link", copied:"Invite link copied", copy:"Copy link", private:"Private", friends:"Friends", public:"Public", full:"This room is full", login:"Sign in to enter this room", loginText:"Your account is required to join a game.", signIn:"Sign in", error:"Something went wrong. Please retry.", notFound:"Room not found or you don't have access.", inviteBad:"This invitation is invalid or expired.", inviteRequired:"You need an invitation to enter this private room.", friendsOnly:"This room is only available to the host's friends.", online:"Online", offline:"Offline", level:"Level", waitingForHost:"Waiting for the host to start the game.", start:"Start game", minimum:"players required", refresh:"Refresh", copiedError:"Could not copy the link." },
- fa: { back:"بازگشت به لابی", loading:"در حال بارگذاری اتاق…", title:"اتاق بازی", waiting:"در انتظار بازیکنان", playing:"بازی در حال اجراست", closed:"این اتاق بسته شده است", players:"بازیکنان", ready:"آماده‌ام", unready:"آماده نیستم", host:"میزبان", joined:"عضو اتاق", join:"ورود به اتاق", leave:"خروج از اتاق", invite:"ساخت لینک دعوت", copied:"لینک دعوت کپی شد", copy:"کپی لینک", private:"خصوصی", friends:"فقط دوستان", public:"عمومی", full:"ظرفیت اتاق تکمیل است", login:"برای ورود به اتاق وارد حساب شو", loginText:"برای پیوستن به بازی به حساب کاربری نیاز داری.", signIn:"ورود", error:"مشکلی پیش آمد؛ دوباره تلاش کن.", notFound:"اتاق پیدا نشد یا اجازه دسترسی نداری.", inviteBad:"این دعوت‌نامه نامعتبر یا منقضی شده است.", inviteRequired:"برای ورود به این اتاق خصوصی به دعوت‌نامه نیاز داری.", friendsOnly:"این اتاق فقط برای دوستان میزبان است.", online:"آنلاین", offline:"آفلاین", level:"سطح", waitingForHost:"منتظر شروع بازی توسط میزبان باشید.", start:"شروع بازی", minimum:"بازیکن لازم است", refresh:"به‌روزرسانی", copiedError:"کپی لینک انجام نشد." }
+ en: { back:"Back to lobby", loading:"Loading room…", title:"Game room", waiting:"Waiting for players", playing:"Game in progress", closed:"This room is closed", players:"Players", ready:"I'm ready", unready:"Not ready", host:"Host", joined:"Joined", join:"Join room", leave:"Leave room", invite:"Create invite link", copied:"Invite link copied", copy:"Copy link", private:"Private", friends:"Friends", public:"Public", full:"This room is full", login:"Sign in to enter this room", loginText:"Your account is required to join a game.", signIn:"Sign in", error:"Something went wrong. Please retry.", notFound:"Room not found or you don't have access.", inviteBad:"This invitation is invalid or expired.", inviteRequired:"You need an invitation to enter this private room.", friendsOnly:"This room is only available to the host's friends.", online:"Online", offline:"Offline", level:"Level", waitingForHost:"Waiting for the host to start the game.", start:"Start game", notEnough:"Not enough players", notReady:"Everyone must be ready", hostOnly:"Only the host can start", minimum:"players required", refresh:"Refresh", copiedError:"Could not copy the link." },
+ fa: { back:"بازگشت به لابی", loading:"در حال بارگذاری اتاق…", title:"اتاق بازی", waiting:"در انتظار بازیکنان", playing:"بازی در حال اجراست", closed:"این اتاق بسته شده است", players:"بازیکنان", ready:"آماده‌ام", unready:"آماده نیستم", host:"میزبان", joined:"عضو اتاق", join:"ورود به اتاق", leave:"خروج از اتاق", invite:"ساخت لینک دعوت", copied:"لینک دعوت کپی شد", copy:"کپی لینک", private:"خصوصی", friends:"فقط دوستان", public:"عمومی", full:"ظرفیت اتاق تکمیل است", login:"برای ورود به اتاق وارد حساب شو", loginText:"برای پیوستن به بازی به حساب کاربری نیاز داری.", signIn:"ورود", error:"مشکلی پیش آمد؛ دوباره تلاش کن.", notFound:"اتاق پیدا نشد یا اجازه دسترسی نداری.", inviteBad:"این دعوت‌نامه نامعتبر یا منقضی شده است.", inviteRequired:"برای ورود به این اتاق خصوصی به دعوت‌نامه نیاز داری.", friendsOnly:"این اتاق فقط برای دوستان میزبان است.", online:"آنلاین", offline:"آفلاین", level:"سطح", waitingForHost:"منتظر شروع بازی توسط میزبان باشید.", start:"شروع بازی", notEnough:"تعداد بازیکنان کافی نیست", notReady:"همه بازیکنان باید آماده باشند", hostOnly:"فقط میزبان می‌تواند بازی را شروع کند", minimum:"بازیکن لازم است", refresh:"به‌روزرسانی", copiedError:"کپی لینک انجام نشد." }
 };
 
 export default function RoomPage() {
- const params=useParams<{code:string}>(); const router=useRouter(); const search=useSearchParams();
- const code=(params.code||"").toUpperCase(); const inviteToken=search.get("invite")||"";
+ const params=useParams<{code:string}>(); const router=useRouter();
+ const code=(params.code||"").toUpperCase(); const [inviteToken,setInviteToken]=useState("");
  const [locale,setLocale]=useState<Locale>("en"); const [room,setRoom]=useState<Room|null>(null);
  const [isMember,setIsMember]=useState(false); const [userId,setUserId]=useState("");
  const [loading,setLoading]=useState(true); const [busy,setBusy]=useState(false);
  const [error,setError]=useState(""); const [notice,setNotice]=useState(""); const [inviteUrl,setInviteUrl]=useState("");
  const rtl=locale==="fa"; const t=copy[locale];
 
- useEffect(()=>{const saved=localStorage.getItem("stargate-locale");if(saved==="fa"||saved==="en")setLocale(saved);},[]);
+ useEffect(()=>{const saved=localStorage.getItem("stargate-locale");if(saved==="fa"||saved==="en")setLocale(saved);setInviteToken(new URLSearchParams(window.location.search).get("invite")||"");},[]);
  const load=useCallback(async()=>{
   try {
    const [roomResponse,meResponse]=await Promise.all([fetch(`/api/rooms/${encodeURIComponent(code)}`,{cache:"no-store"}),fetch("/api/auth/me",{cache:"no-store"})]);
@@ -43,6 +43,7 @@ export default function RoomPage() {
 
  async function join(){setBusy(true);setError("");try{const r=await fetch(`/api/rooms/${encodeURIComponent(code)}/join`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({})});const d=await r.json();if(!r.ok)throw new Error(d.error||"ERROR");await load();}catch(e){setError(e instanceof Error?e.message:"ERROR");}finally{setBusy(false);}}
  async function toggleReady(member:Member){setBusy(true);try{const r=await fetch(`/api/rooms/${encodeURIComponent(code)}/ready`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({isReady:!member.isReady})});if(!r.ok)throw new Error("ERROR");await load();}catch{setError("NETWORK");}finally{setBusy(false);}}
+ async function startGame(){setBusy(true);setError("");try{const r=await fetch(`/api/rooms/${encodeURIComponent(code)}/start`,{method:"POST"});const d=await r.json();if(!r.ok)throw new Error(d.error||"ERROR");await load();}catch(e){setError(e instanceof Error?e.message:"ERROR");}finally{setBusy(false);}}
  async function leave(){setBusy(true);try{const r=await fetch(`/api/rooms/${encodeURIComponent(code)}/leave`,{method:"POST"});if(!r.ok)throw new Error("ERROR");router.push("/");}catch{setError("NETWORK");}finally{setBusy(false);}}
  async function createInvite(){setBusy(true);setError("");try{const r=await fetch(`/api/rooms/${encodeURIComponent(code)}/invite`,{method:"POST"});const d=await r.json();if(!r.ok)throw new Error(d.error||"ERROR");setInviteUrl(d.url);try{await navigator.clipboard.writeText(d.url);setNotice(t.copied);}catch{setNotice(t.copy);}}catch{setError("NETWORK");}finally{setBusy(false);}}
  function switchLocale(){const next=rtl?"en":"fa";setLocale(next);localStorage.setItem("stargate-locale",next);}
@@ -57,7 +58,7 @@ export default function RoomPage() {
   <header className="room-top"><Link href="/"><ArrowLeft size={16}/>{t.back}</Link><div><span className="room-brand">STARGATE <b>DUO</b></span><button onClick={switchLocale}><Globe2 size={16}/>{rtl?"English":"فارسی"}</button></div></header>
   <div className="room-wrap">
    <div className="room-heading"><div><span className="room-eyebrow">{t.title} · {room.code}</span><h1>{room.name}</h1><p><Gamepad2 size={14}/>{room.game.name}<span>·</span>{room.visibility==="PRIVATE"?t.private:room.visibility==="FRIENDS"?t.friends:t.public}</p></div><span className={"room-status "+(room.status==="WAITING"?"is-waiting":"")}>{room.status==="WAITING"?t.waiting:room.status==="PLAYING"?t.playing:t.closed}</span></div>
-   {error&&<div className="room-alert" role="alert">{error==="ROOM_FULL"?t.full:error==="INVITE_REQUIRED"?t.inviteRequired:error==="INVITE_INVALID"?t.inviteBad:error==="FRIENDS_ONLY"?t.friendsOnly:t.error}</div>}
+   {error&&<div className="room-alert" role="alert">{error==="ROOM_FULL"?t.full:error==="INVITE_REQUIRED"?t.inviteRequired:error==="INVITE_INVALID"?t.inviteBad:error==="FRIENDS_ONLY"?t.friendsOnly:error==="NOT_ENOUGH_PLAYERS"?t.notEnough:error==="PLAYERS_NOT_READY"?t.notReady:error==="HOST_ONLY"?t.hostOnly:t.error}</div>}
    {notice&&<div className="room-notice" role="status">{notice}</div>}
    <section className="room-card">
     <div className="room-card-head"><div><span className="room-eyebrow">{t.players}</span><h2><Users size={18}/>{room.members.length}<small> / {room.maxPlayers}</small></h2></div><button className="room-refresh" onClick={()=>void load()} aria-label={t.refresh}><RefreshCw size={16}/></button></div>
@@ -67,7 +68,7 @@ export default function RoomPage() {
    {inviteUrl&&<section className="room-invite-url"><span>{inviteUrl}</span><button onClick={()=>void navigator.clipboard.writeText(inviteUrl)}><Copy size={15}/>{t.copy}</button></section>}
    <div className="room-actions">
     {!isMember&&room.status==="WAITING"&&<button className="room-primary" disabled={busy||room.members.length>=room.maxPlayers} onClick={()=>void join()}>{busy?<LoaderCircle className="room-spin"/>:<DoorOpen size={16}/>} {room.members.length>=room.maxPlayers?t.full:t.join}</button>}
-    {isMember&&<><button className="room-secondary" disabled={busy||room.status!=="WAITING"} onClick={()=>void createInvite()}><Copy size={16}/>{t.invite}</button><button className="room-danger" disabled={busy} onClick={()=>void leave()}><DoorOpen size={16}/>{t.leave}</button></>}
+    {isMember&&<>{host&&room.status==="WAITING"&&<button className="room-primary" disabled={busy||room.members.length<room.game.minPlayers||room.members.some(m=>!m.isReady)} onClick={()=>void startGame()}><Gamepad2 size={16}/>{t.start}</button>}<button className="room-secondary" disabled={busy||room.status!=="WAITING"} onClick={()=>void createInvite()}><Copy size={16}/>{t.invite}</button><button className="room-danger" disabled={busy} onClick={()=>void leave()}><DoorOpen size={16}/>{t.leave}</button></>}
    </div>
   </div>
  </main>;
