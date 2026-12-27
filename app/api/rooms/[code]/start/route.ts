@@ -8,7 +8,7 @@ export async function POST(_request: Request, context: { params: Promise<{ code:
   const { code } = await context.params;
   const room = await prisma.gameRoom.findUnique({
     where: { code: code.toUpperCase() },
-    include: { game: { select: { minPlayers: true } }, members: { where: { leftAt: null }, select: { userId: true, isReady: true } } }
+    include: { game: { select: { minPlayers: true } }, members: { where: { leftAt: null, role: { not: "SPECTATOR" } }, select: { userId: true, isReady: true } } }
   });
   if (!room || room.status !== "WAITING") return NextResponse.json({ error: "ROOM_UNAVAILABLE" }, { status: 404 });
   if (room.hostId !== user.id) return NextResponse.json({ error: "HOST_ONLY" }, { status: 403 });
